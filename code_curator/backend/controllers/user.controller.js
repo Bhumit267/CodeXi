@@ -139,12 +139,6 @@ const updateProfileImage = async (req, res, next) => {
         }, { new: true }
         ).select("-password -refreshToken");
 
-        // Delete the old image from Cloudinary
-        if (user.profileImage && user.profileImage.includes('res.cloudinary.com')) {
-            const oldImagePublicId = user.profileImage.split('/').pop().split('.')[0];
-            await cloudinary.uploader.destroy(oldImagePublicId);
-        }
-
         return res.status(200).json({ user, message: "Profile image updated successfully" })
 
     } catch (error) {

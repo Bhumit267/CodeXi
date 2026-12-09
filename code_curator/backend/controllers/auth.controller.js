@@ -2,7 +2,7 @@ const userValidator = require("../validators/user.validator");
 const User = require("../models/user.model");
 const { ApiError } = require("../utils/ApiError");
 const { generateAccessAndRefreshTokens } = require("../utils/TokenGenerator");
-const { OAuth2Client } = require('google-auth-library');
+const { randomBytes } = require("node:crypto"); = require('google-auth-library');
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // @desc register or signup user
@@ -17,7 +17,7 @@ const signUpUser = async (req, res, next) => {
       return next(err);
     }
 
-    const { username, email, password, role, fullname, profileImage } =
+    const { username, email, password, fullname, profileImage } =
       req.body;
 
     // Check if the user already exists
@@ -39,13 +39,13 @@ const signUpUser = async (req, res, next) => {
       username: username.toLowerCase(),
       email,
       password,
-      role,
+      role: "user",
       fullname,
       profileImage,
     });
 
     const createdUser = await User.findById(user._id).select(
-      "-password"
+      "-password -refreshToken"
     );
 
     if (!createdUser) {
@@ -107,7 +107,7 @@ const logInUser = async (req, res, next) => {
 
     const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user, next);
 
-    const loggedInUser = await User.findById(user._id).select("-password");
+    const loggedInUser = await User.findById(user._id).select("-password -refreshToken");
 
     const cookieOptions = {
       httpOnly: true,
@@ -220,8 +220,8 @@ const googleSignIn = async (req, res, next) => {
     // Verify the access token
     const ticket = await client.getTokenInfo(token);
 
-    if (ticket.email !== userInfo.email) {
-      throw new Error('Email mismatch');
+    if (!process.env.GOOGLE_CLIENT_ID || ticket.aud !== process.env.GOOGLE_CLIENT_ID || ticket.email_verified !== true || !ticket.email || ticket.email !== userInfo?.email) {
+      return next(new ApiError(401, "Invalid Google credentials"));
     }
 
     // Check if user exists in your database
@@ -234,7 +234,7 @@ const googleSignIn = async (req, res, next) => {
         fullname: userInfo.name,
         username: userInfo.email.split('@')[0], // or generate a unique username
         profileImage: userInfo.picture,
-        password: Math.random().toString(36).slice(-8), // generate a random password
+        password: randomBytes(32).toString("hex"), // generate a random password
       });
     }
 

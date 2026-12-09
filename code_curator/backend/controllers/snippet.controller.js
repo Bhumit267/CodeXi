@@ -30,7 +30,7 @@ const getSnippetById = async(req, res, next) => {
     try {
         const snippet = await Snippet.findOne({_id: req.params.id, user: req.user._id});
         if(!snippet){
-            next(new ApiError(404, "Snippet not found"));
+            return next(new ApiError(404, "Snippet not found"));
         }
         res.status(200).json({snippet, message: "Snippet fetched successfully"});
     } catch (error) {
@@ -46,9 +46,9 @@ const updateSnippet = async(req, res, next) => {
             language,
             code,
             updatedAt: Date.now()
-        }, {new: true});
+        }, {new: true, runValidators: true});
         if(!snippet){
-            next(new ApiError(404, "Snippet not found"));
+            return next(new ApiError(404, "Snippet not found"));
         }
         res.status(200).json({snippet, message: "Snippet updated successfully"});
     } catch (error) {
@@ -60,7 +60,7 @@ const deleteSnippet = async(req, res, next) => {
     try {
         const snippet = await Snippet.findOneAndDelete({_id: req.params.id, user: req.user._id});
         if(!snippet){
-            next(new ApiError(404, "Snippet not found"));
+            return next(new ApiError(404, "Snippet not found"));
         }
         res.status(200).json({snippet, message: "Snippet deleted successfully"});
     } catch (error) {

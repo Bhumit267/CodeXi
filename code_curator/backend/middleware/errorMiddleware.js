@@ -16,7 +16,7 @@ const notFound = (req, res, next) => {
 const errorHandler = (err, req, res, next) => {
     // Set the HTTP status code based on the error. If the status code is
     // not already set, set it to 500 (Internal Server Error)
-    let statusCode = err.statusCode ?? 500;
+    let statusCode = err.statusCode ?? err.status ?? (res.statusCode >= 400 ? res.statusCode : 500);
 
     // Set the error message based on the error. If the error is a CastError
     // (which is thrown when a MongoDB ID is invalid), set the message to
@@ -29,9 +29,9 @@ const errorHandler = (err, req, res, next) => {
     }
 
     // Send the error response
-    return res.status(statusCode).json({
+    if (res.headersSent) return next(err);.json({
         // The message is the error message that was set above
-        message,
+        message: statusCode >= 500 ? "Internal server error" : message,
         // If the NODE_ENV environment variable is 'production', set the stack
         // property to null. In production, we don't want to send a full
         // stack trace to clients because it could contain sensitive

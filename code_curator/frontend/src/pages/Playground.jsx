@@ -281,7 +281,12 @@ const Playground = () => {
                   {/* Problem Content */}
                   <div className="flex-1 overflow-auto p-6 prose dark:prose-invert max-w-none text-sm leading-relaxed">
                     {problemData.question ? (
-                      <div dangerouslySetInnerHTML={{ __html: problemData.question }} />
+                      <iframe
+                        title="Problem statement"
+                        sandbox=""
+                        className="h-96 w-full rounded border bg-white"
+                        srcDoc={`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>body{font:16px system-ui;overflow-wrap:anywhere}pre{white-space:pre-wrap}</style>${problemData.question}`}
+                      />
                     ) : (
                       <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
                         {loadingProblem ? <Loader2 className="animate-spin" /> : "No description available"}

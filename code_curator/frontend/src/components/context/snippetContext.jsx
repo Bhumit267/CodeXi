@@ -29,7 +29,7 @@ export const SnippetProvider = ({ children }) => {
           Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
         },
       });
-      setSnippets([response.data.snippet, ...snippets]);
+      setSnippets(current => [response.data.snippet, ...current]);
       return response.data.snippet;
     } catch (error) {
       console.error('Error creating snippet:', error);
@@ -44,7 +44,7 @@ export const SnippetProvider = ({ children }) => {
           Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
         },
       });
-      setSnippets(snippets.map(snippet => 
+      setSnippets(current => current.map(snippet => 
         snippet._id === id ? response.data.snippet : snippet
       ));
       return response.data.snippet;
@@ -75,7 +75,7 @@ export const SnippetProvider = ({ children }) => {
           Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
         },
       });
-      setSnippets(snippets.filter(snippet => snippet._id !== id));
+      setSnippets(current => current.filter(snippet => snippet._id !== id));
     } catch (error) {
       console.error('Error deleting snippet:', error);
       throw error;
