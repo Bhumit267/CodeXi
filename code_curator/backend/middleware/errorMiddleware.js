@@ -29,7 +29,8 @@ const errorHandler = (err, req, res, next) => {
     }
 
     // Send the error response
-    if (res.headersSent) return next(err);.json({
+    if (res.headersSent) return next(err);
+    return res.status(statusCode).json({
         // The message is the error message that was set above
         message: statusCode >= 500 ? "Internal server error" : message,
         // If the NODE_ENV environment variable is 'production', set the stack

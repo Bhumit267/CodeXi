@@ -2,7 +2,8 @@ const userValidator = require("../validators/user.validator");
 const User = require("../models/user.model");
 const { ApiError } = require("../utils/ApiError");
 const { generateAccessAndRefreshTokens } = require("../utils/TokenGenerator");
-const { randomBytes } = require("node:crypto"); = require('google-auth-library');
+const { randomBytes } = require("node:crypto");
+const { OAuth2Client } = require('google-auth-library');
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // @desc register or signup user
